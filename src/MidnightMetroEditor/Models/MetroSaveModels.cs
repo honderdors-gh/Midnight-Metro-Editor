@@ -107,12 +107,16 @@ namespace MidnightMetroEditor.Models
         public int crimeProgressTokens;
         /// <summary>Bitmask of city tiers that already granted tokens (v61+).</summary>
         public int progressTokenGrantsMask;
+        /// <summary>Deferred milestone free land while owned lots remain (v73+).</summary>
+        public int pendingFreeLandChunks;
         /// <summary>Civic unlock tree tier 0–4 (v62+; remapped v68).</summary>
         public int civicProgressionTier;
         /// <summary>Utility unlock tree tier 0–4 (v68+).</summary>
         public int utilityProgressionTier;
         /// <summary>Transport unlock tree tier 0–5 (v63+).</summary>
         public int transportProgressionTier;
+        /// <summary>Purchased road hierarchy 0–4 (v72+): None/Local/Collector/Arterial/Highway.</summary>
+        public int roadHierarchyUnlock;
         /// <summary>Lifetime local power generation in MW·days (v64+).</summary>
         public float lifetimePowerMwDays;
         /// <summary>Which power MW·day thresholds already granted a token (v64+).</summary>
@@ -368,6 +372,10 @@ namespace MidnightMetroEditor.Models
         public int[]? compromisedByGangId;
         public int[]? compromiseKind;
         public int[]? compromiseDay;
+        /// <summary>Active kidnap captivity (v74+).</summary>
+        public int[]? kidnapGangId;
+        public int[]? kidnapDay;
+        public int[]? kidnapWasPublicTrust;
         /// <summary>Affiliate vs member + initiation + solo serial (v50+).</summary>
         public int[]? gangStanding;
         public int[]? gangInitiationDays;

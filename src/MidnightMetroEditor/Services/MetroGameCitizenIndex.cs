@@ -203,5 +203,8 @@ public enum ResidentJob
     Judge = 8,
     Prosecutor = 9,
     CorrectionsOfficer = 10,
-    Bailiff = 11
+    Bailiff = 11,
+    SexWorker = 12,
+    Pimp = 13,
+    Dealer = 14
 }

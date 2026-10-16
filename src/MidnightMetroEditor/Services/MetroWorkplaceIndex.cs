@@ -202,7 +202,7 @@ public static class MetroWorkplaceIndex
 
                     results.Add(new LotWorkplaceRef
                     {
-                        Label = $"Nightlife vice · kind {ReadInt(file.nightlife.viceKind, i)}",
+                        Label = $"Nightlife vice · {ViceKindLabels.Label(ReadInt(file.nightlife.viceKind, i))}",
                         WorkplaceId = 0,
                         AnchorX = anchorX,
                         AnchorY = anchorY,
@@ -532,6 +532,20 @@ public sealed class MetroNightlifeEditor
         if (array != null && _index < array.Length)
             array[_index] = value;
     }
+}
+
+public static class ViceKindLabels
+{
+    public static string Label(int kind) => kind switch
+    {
+        0 => "None",
+        1 => "Brothel",
+        2 => "Strip club",
+        3 => "Casino",
+        4 => "Coffee shop",
+        5 => "Drug lab",
+        _ => $"vice {kind}"
+    };
 }
 
 public static class WorkplaceKindLabels

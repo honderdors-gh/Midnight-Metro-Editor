@@ -57,6 +57,9 @@ public static class ResidentOccupationLabels
         ResidentJob.Prosecutor => "Prosecutor",
         ResidentJob.CorrectionsOfficer => "Corrections officer",
         ResidentJob.Bailiff => "Court bailiff",
+        ResidentJob.SexWorker => "Sex worker",
+        ResidentJob.Pimp => "Pimp",
+        ResidentJob.Dealer => "Dealer",
         _ => Enum.IsDefined(typeof(ResidentJob), job) ? ((ResidentJob)job).ToString() : $"Job {job}"
     };
 
