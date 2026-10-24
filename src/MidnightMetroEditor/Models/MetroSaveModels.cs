@@ -17,6 +17,8 @@ namespace MidnightMetroEditor.Models
         public MetroSaveNews news = new();
         /// <summary>Named metro corridors (v31+).</summary>
         public MetroSaveMetroLines metroLines = new();
+        /// <summary>Bus/tram lines, stops, one-ways, and overpass decks (v74+).</summary>
+        public MetroSaveSurfaceTransit surfaceTransit = new();
         /// <summary>Station rental bikes + citizen vehicle state (v32+).</summary>
         public MetroSaveMobility mobility = new();
         /// <summary>Mayor / council election calendar (v38+).</summary>
@@ -33,7 +35,31 @@ namespace MidnightMetroEditor.Models
         public MetroSaveGangTurf gangTurf = new();
         /// <summary>Lot + household workplaces — jobs, fulfillment, vice (v55+).</summary>
         public MetroSaveWorkplaces workplaces = new();
+        /// <summary>Bank institutions + customer accounts (v76+).</summary>
+        public MetroSaveBank bank = new();
     }
+
+    public class MetroSaveBank
+    {
+        public int nextInstitutionId = 1;
+        public int nextAccountId = 1;
+        public int treasuryAccountId = -1;
+        public int[]? institutionId;
+        public int[]? institutionExternal;
+        public int[]? institutionX;
+        public int[]? institutionY;
+        public string[]? institutionName;
+        public float[]? institutionFirmBalance;
+        public int[]? accountId;
+        public int[]? accountOwnerKind;
+        public int[]? accountX;
+        public int[]? accountY;
+        public int[]? accountInstitutionId;
+        public float[]? accountBalance;
+        /// <summary>Criminal account owner: citizen rosterId, or -gangId (v77+).</summary>
+        public int[]? accountOwnerRosterId;
+    }
+
     public class MetroSaveMobility
     {
         public int fleetSize;
@@ -80,6 +106,8 @@ namespace MidnightMetroEditor.Models
         public int autoPlaceUtilities = 1;
         /// <summary>Auto-place police academy/station when crime prompts fire (v30+).</summary>
         public int autoPlacePolice = 1;
+        /// <summary>Auto-mode economy repair (v75+).</summary>
+        public int autoEconomyRepair = 1;
         public int showPurchasableBlocks = 1;
         /// <summary>1 when written by auto-save (v11+).</summary>
         public int isAutoSave;
@@ -163,10 +191,25 @@ namespace MidnightMetroEditor.Models
         public int weatherKind;
         /// <summary>Air temperature °C (v71+).</summary>
         public float temperatureC = 15f;
-        /// <summary>Lots per purchasable block (v71+); 8 new, 7 legacy.</summary>
-        public int worldMapLotSize = 8;
-        /// <summary>Blocks along one axis for this save (v71+).</summary>
-        public int worldMapBlocksAxis = 14;
+        /// <summary>Lots per purchasable block (v71+); 16 new, 8/7 legacy.</summary>
+        public int worldMapLotSize = 16;
+        /// <summary>Blocks along one axis for this save (v71+); 32 new.</summary>
+        public int worldMapBlocksAxis = 32;
+        /// <summary>Street network style enum (v76+): Grid / EuOrganic / FreeForm.</summary>
+        public int streetNetworkStyle = 1;
+        /// <summary>Lots between streets / block depth (v76+).</summary>
+        public int streetBlockDepth = 6;
+        /// <summary>City macro layout kind enum (v76+).</summary>
+        public int cityLayoutKind;
+        /// <summary>1 when tax rate fields were written (v76+).</summary>
+        public int taxRatesSaved;
+        /// <summary>Daily account levy rate 0–1 (v76+).</summary>
+        public float taxAccountLevyRate = 0.02f;
+        /// <summary>VAT rates 0–1 by goods type (v76+).</summary>
+        public float taxVatIndustry = 0.08f;
+        public float taxVatCommercial = 0.12f;
+        public float taxVatOffice = 0.10f;
+        public float taxVatConstruction = 0.05f;
         /// <summary>1 when map camera pose was written (v66+).</summary>
         public int mapCameraSaved;
         public float mapCameraX;
@@ -249,6 +292,10 @@ namespace MidnightMetroEditor.Models
         public int[]? roadHalfMask;
         public int[]? trackSubtype;
         public int[]? speedLimitKmh;
+        /// <summary>Terrain biome / elevation / water plane (v72+).</summary>
+        public int[]? terrainKind;
+        public int[]? elevation;
+        public int[]? waterLevel;
     }
     public class MetroSaveResidents
     {
@@ -364,6 +411,8 @@ namespace MidnightMetroEditor.Models
         public int[]? isSchoolDropout;
         /// <summary>Imported civic staff — wages exempt from city wage-tax income (v69+).</summary>
         public int[]? wageTaxExempt;
+        /// <summary>Per-citizen happiness 0–100 (v75+).</summary>
+        public int[]? happiness;
         /// <summary>Academy credential status (v69+).</summary>
         public int[]? academyStatus;
         /// <summary>Soldier/member rank 1–10 within crew role (v48+).</summary>
@@ -596,5 +645,40 @@ namespace MidnightMetroEditor.Models
         public int startDay;
         public int completeDay;
         public int tunnelSpanCells;
+    }
+    public class MetroSaveSurfaceStopRow
+    {
+        public int id;
+        public int x;
+        public int y;
+        public int mode;
+        public int kind;
+        public int lineId;
+        public float waiting;
+        public int visitsToday;
+    }
+    public class MetroSaveSurfaceLineRow
+    {
+        public int id;
+        public string name;
+        public int kind;
+        public int colorIndex;
+        public float boardingsToday;
+        public int[]? stopIds;
+    }
+    public class MetroSaveRoadFlowRow
+    {
+        public int x;
+        public int y;
+        public int vehicleBearing;
+        public int overpassAxis;
+    }
+    public class MetroSaveSurfaceTransit
+    {
+        public int nextStopId = 1;
+        public int nextLineId = 1;
+        public MetroSaveSurfaceStopRow[]? stops;
+        public MetroSaveSurfaceLineRow[]? lines;
+        public MetroSaveRoadFlowRow[]? roadFlow;
     }
 }
