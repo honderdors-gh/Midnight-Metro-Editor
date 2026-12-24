@@ -26,9 +26,12 @@ dotnet run -c Release
 
 ## Save file location (same as the game)
 
-Unity `Application.persistentDataPath` on Windows:
+Unity `Application.persistentDataPath`:
 
-`%LOCALAPPDATA%/../LocalLow/Midnight Line Studio/Midnight Metro/`
+- Windows: `%LOCALAPPDATA%/../LocalLow/Midnight Line Studio/Midnight Metro/`
+- Linux: `~/.config/unity3d/Midnight Line Studio/Midnight Metro/`
+
+When the Windows editor runs under Wine, File → Open uses the Linux Unity folder if the Wine LocalLow folder has no saves.
 
 - Primary slot: `midnight_metro_save.json`
 - Autosaves: `Saves/<CityName>/autosave_*.json`

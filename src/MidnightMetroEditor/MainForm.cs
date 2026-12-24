@@ -1905,12 +1905,12 @@ public sealed partial class MainForm : Form
             Title = "Open Midnight Metro save"
         };
         var settings = EditorSettings.Load();
-        if (!string.IsNullOrWhiteSpace(settings.LastSaveDirectory) && Directory.Exists(settings.LastSaveDirectory))
-            dlg.InitialDirectory = settings.LastSaveDirectory;
-        else if (Directory.Exists(GameSavePaths.SavesRoot))
-            dlg.InitialDirectory = GameSavePaths.SavesRoot;
-        else if (Directory.Exists(GameSavePaths.PersistentDataPath))
+        if (File.Exists(GameSavePaths.FirstPersonSavePath))
             dlg.InitialDirectory = GameSavePaths.PersistentDataPath;
+        else if (GameSavePaths.IsUsableOpenDirectory(settings.LastSaveDirectory))
+            dlg.InitialDirectory = settings.LastSaveDirectory;
+        else
+            dlg.InitialDirectory = GameSavePaths.OpenDialogDirectory;
 
         if (dlg.ShowDialog() != DialogResult.OK) return;
         try
@@ -2079,10 +2079,8 @@ public sealed partial class MainForm : Form
         };
         if (!string.IsNullOrWhiteSpace(_doc.Path) && File.Exists(_doc.Path))
             dlg.InitialDirectory = Path.GetDirectoryName(_doc.Path);
-        else if (Directory.Exists(GameSavePaths.SavesRoot))
-            dlg.InitialDirectory = GameSavePaths.SavesRoot;
         else
-            dlg.InitialDirectory = GameSavePaths.PersistentDataPath;
+            dlg.InitialDirectory = GameSavePaths.OpenDialogDirectory;
         if (dlg.ShowDialog() != DialogResult.OK)
             return;
 
