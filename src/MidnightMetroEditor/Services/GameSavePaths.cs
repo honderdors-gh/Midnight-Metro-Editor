@@ -11,6 +11,7 @@ public static class GameSavePaths
     public const string CompanyName = "Midnight Line Studio";
     public const string ProductName = "Midnight Metro";
     public const string SaveFileName = "midnight_metro_save.json";
+    public const string FirstPersonSaveFileName = "midnight_metro_first_person.json";
     public const string SavesFolderName = "Saves";
     public const string LegacySaveFileName = "midnight_metro_week1.json";
 
@@ -25,6 +26,8 @@ public static class GameSavePaths
     public static string SavesRoot => Path.Combine(PersistentDataPath, SavesFolderName);
 
     public static string PrimarySavePath => Path.Combine(PersistentDataPath, SaveFileName);
+
+    public static string FirstPersonSavePath => Path.Combine(PersistentDataPath, FirstPersonSaveFileName);
 
     public static string LegacySavePath => Path.Combine(PersistentDataPath, LegacySaveFileName);
 

@@ -92,8 +92,11 @@ public sealed class SaveDocument
 {
     public CitySimSaveFile File { get; private set; } = new();
     public MetroSaveFile? GameFile { get; private set; }
+    public FirstPersonSaveData? FirstPersonFile { get; private set; }
     string? _originalGameJson;
+    string? _originalFirstPersonJson;
     public bool IsGameSave => GameFile != null;
+    public bool IsFirstPersonSave => FirstPersonFile != null;
     public string? Path { get; private set; }
     public bool IsDirty { get; set; }
     public NameDatabase Names { get; } = new();
@@ -101,20 +104,7 @@ public sealed class SaveDocument
     public void Load(string path)
     {
         var json = SaveCompression.ReadSaveText(path);
-        if (MetroSaveGameFormat.IsGameSave(json))
-        {
-            MetroSaveVerify.ValidateGameSaveOrThrow(json);
-            _originalGameJson = json;
-            GameFile = MetroSaveJson.Deserialize(json);
-            File = new CitySimSaveFile();
-        }
-        else
-        {
-            _originalGameJson = null;
-            GameFile = null;
-            File = SaveJson.Deserialize(json);
-        }
-
+        LoadFromJson(json);
         Path = path;
         IsDirty = false;
         RefreshNames();
@@ -128,7 +118,16 @@ public sealed class SaveDocument
     {
         path ??= Path ?? throw new InvalidOperationException("No save path.");
 
-        if (IsGameSave)
+        if (IsFirstPersonSave)
+        {
+            if (FirstPersonFile == null)
+                throw new InvalidOperationException("First-person save is not loaded.");
+
+            FirstPersonSaveJson.Write(path, FirstPersonFile, _originalFirstPersonJson);
+            _originalFirstPersonJson = SaveCompression.ReadSaveText(path);
+            FirstPersonFile = FirstPersonSaveJson.Deserialize(_originalFirstPersonJson);
+        }
+        else if (IsGameSave)
         {
             if (GameFile == null || _originalGameJson == null)
                 throw new InvalidOperationException("Game save is not loaded.");
@@ -157,9 +156,13 @@ public sealed class SaveDocument
     {
         if (IsGameSave)
             throw new InvalidOperationException("Use ReplaceGameFile for Midnight Metro game saves.");
+        if (IsFirstPersonSave)
+            throw new InvalidOperationException("Use ReplaceFirstPersonFile for first-person saves.");
 
         GameFile = null;
         _originalGameJson = null;
+        FirstPersonFile = null;
+        _originalFirstPersonJson = null;
         File = file;
         if (path != null)
             Path = path;
@@ -177,8 +180,40 @@ public sealed class SaveDocument
         IsDirty = true;
     }
 
+    public void ReplaceFirstPersonFile(FirstPersonSaveData file, string? originalJson = null)
+    {
+        if (!IsFirstPersonSave)
+            throw new InvalidOperationException("Not a first-person save document.");
+
+        FirstPersonFile = file;
+        if (originalJson != null)
+            _originalFirstPersonJson = originalJson;
+        IsDirty = true;
+    }
+
     public void ImportFromJson(string json)
     {
+        LoadFromJson(json);
+        Path = null;
+        IsDirty = true;
+    }
+
+    void LoadFromJson(string json)
+    {
+        if (FirstPersonSaveFormat.IsFirstPersonSave(json))
+        {
+            FirstPersonSaveFormat.EnsureFirstPersonSaveOrThrow(json);
+            _originalFirstPersonJson = json;
+            FirstPersonFile = FirstPersonSaveJson.Deserialize(json);
+            GameFile = null;
+            _originalGameJson = null;
+            File = new CitySimSaveFile();
+            return;
+        }
+
+        FirstPersonFile = null;
+        _originalFirstPersonJson = null;
+
         if (MetroSaveGameFormat.IsGameSave(json))
         {
             MetroSaveVerify.ValidateGameSaveOrThrow(json);
@@ -192,9 +227,6 @@ public sealed class SaveDocument
             GameFile = null;
             File = SaveJson.Deserialize(json);
         }
-
-        Path = null;
-        IsDirty = true;
     }
 
     public void ApplyRawGameJson(string json)
@@ -208,7 +240,9 @@ public sealed class SaveDocument
     public void RefreshNames() => Names.Load(NameDatabase.ResolveGameNamesPath());
 
     public string GetOverviewText() =>
-        IsGameSave && GameFile != null
+        IsFirstPersonSave && FirstPersonFile != null
+            ? FirstPersonSaveJson.Describe(FirstPersonFile)
+            : IsGameSave && GameFile != null
             ? MetroGameGridHelper.BuildOverview(GameFile, Names)
             : GridHelper.BuildOverview(File);
 
@@ -217,7 +251,9 @@ public sealed class SaveDocument
         get
         {
             var name = Path != null ? System.IO.Path.GetFileName(Path) : "Untitled";
-            if (IsGameSave)
+            if (IsFirstPersonSave)
+                name += " [first-person save]";
+            else if (IsGameSave)
                 name += " [game save]";
             if (IsDirty)
                 name += " *";

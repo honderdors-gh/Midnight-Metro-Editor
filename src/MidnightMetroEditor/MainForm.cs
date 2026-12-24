@@ -4,7 +4,7 @@ using MidnightMetroEditor.Services;
 
 namespace MidnightMetroEditor;
 
-public sealed class MainForm : Form
+public sealed partial class MainForm : Form
 {
     readonly SaveDocument _doc = new();
     readonly EllipsisTreeView _tree = new() { Dock = DockStyle.Fill, HideSelection = false, BorderStyle = BorderStyle.None };
@@ -204,6 +204,9 @@ public sealed class MainForm : Form
 
     void ApplyQuickDay(int day)
     {
+        if (_doc.IsFirstPersonSave)
+            return;
+
         if (_doc.IsGameSave)
         {
             if (_doc.GameFile == null) return;
@@ -497,6 +500,8 @@ public sealed class MainForm : Form
 
     string GetBreadcrumbRootLabel()
     {
+        if (_doc.IsFirstPersonSave)
+            return "First-person";
         if (_doc.IsGameSave && _doc.GameFile != null && !string.IsNullOrWhiteSpace(_doc.GameFile.session.cityName))
             return _doc.GameFile.session.cityName.Trim();
         if (!string.IsNullOrWhiteSpace(_doc.File.session?.cityName))
@@ -527,6 +532,7 @@ public sealed class MainForm : Form
             candidates.Add(recent);
 
         candidates.Add(GameSavePaths.PrimarySavePath);
+        candidates.Add(GameSavePaths.FirstPersonSavePath);
 
         var settings = EditorSettings.Load();
         if (!string.IsNullOrWhiteSpace(settings.LastSaveDirectory))
@@ -559,6 +565,9 @@ public sealed class MainForm : Form
         _propertyGrid.SelectedObject = null;
         _grid.DataSource = null;
         _grid.Columns.Clear();
+
+        if (TryShowFirstPersonView(view))
+            return;
 
         switch (view)
         {
@@ -1741,7 +1750,9 @@ public sealed class MainForm : Form
 
     void ShowRawJson()
     {
-        var json = _doc.IsGameSave && _doc.GameFile != null
+        var json = _doc.IsFirstPersonSave && _doc.FirstPersonFile != null
+            ? FirstPersonSaveJson.SerializePretty(_doc.FirstPersonFile)
+            : _doc.IsGameSave && _doc.GameFile != null
             ? MetroSaveJson.SerializePretty(_doc.GameFile)
             : SaveJson.SerializePretty(_doc.File);
 
@@ -1940,7 +1951,9 @@ public sealed class MainForm : Form
         {
             Filter = "Midnight Metro saves (*.json)|*.json|All files (*.*)|*.*",
             Title = "Save Midnight Metro save",
-            FileName = _doc.IsGameSave ? "midnight_metro_save.json" : "citysim_save.json"
+            FileName = _doc.IsFirstPersonSave
+                ? FirstPersonSaveFormat.FileName
+                : _doc.IsGameSave ? "midnight_metro_save.json" : "citysim_save.json"
         };
         if (dlg.ShowDialog() != DialogResult.OK) return;
         try
@@ -1968,6 +1981,13 @@ public sealed class MainForm : Form
     {
         try
         {
+            if (_doc.IsFirstPersonSave)
+            {
+                var file = FirstPersonSaveJson.Deserialize(_rawJsonBox.Text);
+                _doc.ReplaceFirstPersonFile(file, _rawJsonBox.Text);
+                return true;
+            }
+
             if (_doc.IsGameSave)
             {
                 var file = MetroSaveJson.Deserialize(_rawJsonBox.Text);
@@ -2012,7 +2032,9 @@ public sealed class MainForm : Form
             FileName = "citysim_export.json"
         };
         if (dlg.ShowDialog() != DialogResult.OK) return;
-        var exportText = _doc.IsGameSave && _doc.GameFile != null
+        var exportText = _doc.IsFirstPersonSave && _doc.FirstPersonFile != null
+            ? FirstPersonSaveJson.SerializePretty(_doc.FirstPersonFile)
+            : _doc.IsGameSave && _doc.GameFile != null
             ? MetroSaveJson.SerializePretty(_doc.GameFile)
             : SaveJson.SerializePretty(_doc.File);
         File.WriteAllText(dlg.FileName, exportText);
@@ -2131,18 +2153,27 @@ public sealed class MainForm : Form
 
     void RefreshAfterLoad()
     {
-        if (!_doc.IsGameSave)
+        if (!_doc.IsGameSave && !_doc.IsFirstPersonSave)
             EnsureNestedObjects();
 
         _citizenRows = _doc.IsGameSave && _doc.GameFile != null
             ? MetroGameCitizenIndex.Build(_doc.GameFile, _doc.Names)
-            : CitizenIndex.Build(_doc.File, _doc.Names);
+            : _doc.IsFirstPersonSave
+                ? new List<CitizenListRow>()
+                : CitizenIndex.Build(_doc.File, _doc.Names);
 
         RefreshTitle();
         RebuildTreeForDocument();
 
+        if (_doc.IsFirstPersonSave && !_currentView.StartsWith("fp_", StringComparison.Ordinal) && _currentView != "raw")
+            _currentView = "fp_overview";
+        else if (!_doc.IsFirstPersonSave && _currentView.StartsWith("fp_", StringComparison.Ordinal))
+            _currentView = "overview";
+
         _overviewBox.Text = _doc.GetOverviewText() + $"\r\n\r\nFile: {_doc.Path}";
-        _statusLabel.Text = _doc.IsGameSave
+        _statusLabel.Text = _doc.IsFirstPersonSave
+            ? $"Loaded first-person save v{_doc.FirstPersonFile?.version} — {_doc.Path}"
+            : _doc.IsGameSave
             ? $"Loaded game save v{_doc.GameFile?.version} — {_doc.Path}"
             : $"Loaded {_doc.Path}";
         _breadcrumbBar.SetRootLabel(GetBreadcrumbRootLabel());
@@ -2154,6 +2185,13 @@ public sealed class MainForm : Form
     void RebuildTreeForDocument()
     {
         var selected = _tree.SelectedNode?.Name ?? "overview";
+        if (_doc.IsFirstPersonSave)
+        {
+            BuildFirstPersonTree();
+            SelectTreeNode(selected.StartsWith("fp_", StringComparison.Ordinal) || selected == "raw" ? selected : "fp_overview");
+            return;
+        }
+
         BuildTree();
         if (_doc.IsGameSave)
         {

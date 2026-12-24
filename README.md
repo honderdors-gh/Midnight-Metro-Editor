@@ -32,6 +32,7 @@ Unity `Application.persistentDataPath` on Windows:
 
 - Primary slot: `midnight_metro_save.json`
 - Autosaves: `Saves/<CityName>/autosave_*.json`
+- First-person watch: `midnight_metro_first_person.json` (plain JSON, separate from the city-builder save)
 
 ## Editing game saves
 
@@ -45,6 +46,19 @@ Editable areas:
 - Raw JSON (advanced)
 
 On save, edits are merged back into the original JSON so **unknown/new fields** from newer game versions are preserved until you run schema sync.
+
+## Editing first-person saves
+
+Open `midnight_metro_first_person.json` to edit the watch save the game writes separately from the city-builder file. Editable areas:
+
+- Character (`version`, sex, body, DNA, name ids, age, outfit)
+- Shift flags, desk path, last lines, desk-watch progress
+- Relationships (name, interactions, affection, trust, respect, last interaction)
+- Missions (`missionDone`)
+- Story progress (`watchClosed`, `unlockedPlaces`)
+- Raw JSON
+
+The editor writes this file as plain UTF-8 JSON, matching the game.
 
 ### Keep schemas in sync
 
