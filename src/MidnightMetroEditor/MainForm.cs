@@ -1751,7 +1751,7 @@ public sealed partial class MainForm : Form
     void ShowRawJson()
     {
         var json = _doc.IsFirstPersonSave && _doc.FirstPersonFile != null
-            ? FirstPersonSaveJson.SerializePretty(_doc.FirstPersonFile)
+            ? _doc.GetFirstPersonEditorJson()
             : _doc.IsGameSave && _doc.GameFile != null
             ? MetroSaveJson.SerializePretty(_doc.GameFile)
             : SaveJson.SerializePretty(_doc.File);
@@ -1983,8 +1983,7 @@ public sealed partial class MainForm : Form
         {
             if (_doc.IsFirstPersonSave)
             {
-                var file = FirstPersonSaveJson.Deserialize(_rawJsonBox.Text);
-                _doc.ReplaceFirstPersonFile(file, _rawJsonBox.Text);
+                _doc.ApplyFirstPersonRawJson(_rawJsonBox.Text);
                 return true;
             }
 
@@ -2033,7 +2032,7 @@ public sealed partial class MainForm : Form
         };
         if (dlg.ShowDialog() != DialogResult.OK) return;
         var exportText = _doc.IsFirstPersonSave && _doc.FirstPersonFile != null
-            ? FirstPersonSaveJson.SerializePretty(_doc.FirstPersonFile)
+            ? _doc.GetFirstPersonEditorJson()
             : _doc.IsGameSave && _doc.GameFile != null
             ? MetroSaveJson.SerializePretty(_doc.GameFile)
             : SaveJson.SerializePretty(_doc.File);

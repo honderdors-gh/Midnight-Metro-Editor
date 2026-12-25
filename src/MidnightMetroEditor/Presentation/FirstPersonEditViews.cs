@@ -83,45 +83,65 @@ public sealed class FirstPersonShiftEdit
     [Category("Desk watch")] public int DeskCase { get => _data.deskCase; set => _data.deskCase = value; }
 }
 
+public sealed class FirstPersonCastStatsEdit
+{
+    readonly FirstPersonSaveData _data;
+
+    public FirstPersonCastStatsEdit(FirstPersonSaveData data) => _data = data;
+
+    [Category("Cast")]
+    [Description("Police skill stored on the first-person save.")]
+    public int PoliceSkill { get => _data.policeSkill; set => _data.policeSkill = value; }
+}
+
 public sealed class FirstPersonStoryEdit
 {
     readonly FirstPersonSaveData _data;
 
     public FirstPersonStoryEdit(FirstPersonSaveData data) => _data = data;
 
-    [Category("Story")]
+    [Category("Scenario unlocks")]
     public bool WatchClosed { get => _data.watchClosed; set => _data.watchClosed = value; }
 
-    [Category("Story")]
-    [Description("Comma-separated MetroStoryPlace ids unlocked for outdoor travel.")]
-    public string UnlockedPlaces
-    {
-        get => string.Join(", ", _data.unlockedPlaces);
-        set
-        {
-            _data.unlockedPlaces = ParseInts(value);
-        }
-    }
-
-    [Category("Story")]
+    [Category("Scenario unlocks")]
     [ReadOnly(true)]
     public string UnlockedPlaceLabels =>
         string.Join(", ", _data.unlockedPlaces.Select(FirstPersonSaveLabels.Place));
+}
 
-    static int[] ParseInts(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-            return Array.Empty<int>();
+public sealed class FirstPersonLocationEdit
+{
+    readonly FirstPersonSaveData _data;
 
-        var values = new List<int>();
-        foreach (var part in text.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries))
-        {
-            if (int.TryParse(part.Trim(), out var value))
-                values.Add(value);
-        }
+    public FirstPersonLocationEdit(FirstPersonSaveData data) => _data = data;
 
-        return values.ToArray();
-    }
+    [Category("Location")]
+    [ReadOnly(true)]
+    public bool HasStoryPlace => _data.hasStoryPlace;
+
+    [Category("Location")]
+    [ReadOnly(true)]
+    public int StoryPlace => _data.storyPlace;
+
+    [Category("Location")]
+    [ReadOnly(true)]
+    public string StoryPlaceLabel => FirstPersonSaveLabels.Place(_data.storyPlace);
+
+    [Category("Location")]
+    [ReadOnly(true)]
+    public bool HasInteriorStage => _data.hasInteriorStage;
+
+    [Category("Location")]
+    [ReadOnly(true)]
+    public int InteriorStage => _data.interiorStage;
+
+    [Category("Location")]
+    [ReadOnly(true)]
+    public string Activity => _data.activity ?? "";
+
+    [Category("Placement")]
+    [ReadOnly(true)]
+    public string PatrolRoute => string.Join(", ", _data.patrolRoute ?? Array.Empty<string>());
 }
 
 public sealed class FirstPersonRelationRow
@@ -132,6 +152,8 @@ public sealed class FirstPersonRelationRow
     public int Trust { get; set; }
     public int Respect { get; set; }
     public string LastInteraction { get; set; } = "";
+    public bool HasPhone { get; set; }
+    public bool HasEmail { get; set; }
 
     public static FirstPersonRelationRow From(FirstPersonRelationData data) => new()
     {
@@ -140,7 +162,9 @@ public sealed class FirstPersonRelationRow
         Affection = data.affection,
         Trust = data.trust,
         Respect = data.respect,
-        LastInteraction = data.lastInteraction ?? ""
+        LastInteraction = data.lastInteraction ?? "",
+        HasPhone = data.hasPhone,
+        HasEmail = data.hasEmail
     };
 
     public FirstPersonRelationData ToData() => new()
@@ -150,8 +174,44 @@ public sealed class FirstPersonRelationRow
         affection = Affection,
         trust = Trust,
         respect = Respect,
-        lastInteraction = LastInteraction ?? ""
+        lastInteraction = LastInteraction ?? "",
+        hasPhone = HasPhone,
+        hasEmail = HasEmail
     };
+}
+
+public sealed class FirstPersonNpcRow
+{
+    public string Name { get; set; } = "";
+    public string Role { get; set; } = "";
+    public bool Female { get; set; }
+    public string Dna { get; set; } = "";
+    public string Look { get; set; } = "";
+    public int Outfit { get; set; }
+
+    public static FirstPersonNpcRow From(FirstPersonNpcData data) => new()
+    {
+        Name = data.name ?? "",
+        Role = data.role ?? "",
+        Female = data.female,
+        Dna = data.dna ?? "",
+        Look = data.look ?? "",
+        Outfit = data.outfit
+    };
+}
+
+public sealed class FirstPersonUnlockRow
+{
+    public bool Unlocked { get; set; }
+    public int Id { get; set; }
+    public string Place { get; set; } = "";
+}
+
+public sealed class FirstPersonClosedCallRow
+{
+    public bool Closed { get; set; }
+    public string Id { get; set; } = "";
+    public string Title { get; set; } = "";
 }
 
 public sealed class FirstPersonMissionRow

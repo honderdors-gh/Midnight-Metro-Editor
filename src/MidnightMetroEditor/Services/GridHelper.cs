@@ -239,6 +239,28 @@ public sealed class SaveDocument
 
     public void RefreshNames() => Names.Load(NameDatabase.ResolveGameNamesPath());
 
+    public string GetFirstPersonEditorJson()
+    {
+        if (!IsFirstPersonSave || FirstPersonFile == null)
+            throw new InvalidOperationException("First-person save is not loaded.");
+
+        return string.IsNullOrEmpty(_originalFirstPersonJson)
+            ? FirstPersonSaveJson.SerializePretty(FirstPersonFile)
+            : FirstPersonSaveJson.MergeOriginalWithFile(_originalFirstPersonJson, FirstPersonFile);
+    }
+
+    public string ApplyFirstPersonRawJson(string editedJson)
+    {
+        if (!IsFirstPersonSave)
+            throw new InvalidOperationException("Not a first-person save document.");
+
+        var constrained = FirstPersonSaveJson.ApplyEditorConstraints(_originalFirstPersonJson, editedJson);
+        FirstPersonFile = FirstPersonSaveJson.Deserialize(constrained);
+        _originalFirstPersonJson = constrained;
+        IsDirty = true;
+        return constrained;
+    }
+
     public string GetOverviewText() =>
         IsFirstPersonSave && FirstPersonFile != null
             ? FirstPersonSaveJson.Describe(FirstPersonFile)

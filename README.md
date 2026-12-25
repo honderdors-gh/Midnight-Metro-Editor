@@ -56,10 +56,11 @@ Open `midnight_metro_first_person.json` to edit the watch save the game writes s
 
 - Character (`version`, sex, body, DNA, name ids, age, outfit)
 - Shift flags, desk path, last lines, desk-watch progress
-- Relationships (name, interactions, affection, trust, respect, last interaction)
-- Missions (`missionDone`)
-- Story progress (`watchClosed`, `unlockedPlaces`)
-- Raw JSON
+- Cast stats: `policeSkill`, and each relation's `interactions`, `affection`, `trust`, `respect`, `lastInteraction`, `hasPhone`, `hasEmail`
+- Scenario unlocks: `watchClosed`, `unlockedPlaces`, `missionDone`, and `talkMemory.closedCalls` when that list is in the save
+- Raw JSON, with location, placement, and NPC identity restored on apply
+
+Read-only: location (`storyPlace`, `interiorStage`, `activity`), placement (`patrolRoute`), and each NPC's name, DNA, look, and sex. Ethnicity lives in DNA. Fields the current save does not store yet are left until the game writes them.
 
 The editor writes this file as plain UTF-8 JSON, matching the game.
 

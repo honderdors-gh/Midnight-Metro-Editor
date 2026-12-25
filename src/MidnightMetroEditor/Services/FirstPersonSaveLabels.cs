@@ -51,7 +51,8 @@ public static class FirstPersonSaveLabels
         "LineHall",
         "EmptyTunnel",
         "CanalHall",
-        "CanalHalt"
+        "CanalHalt",
+        "Courthouse"
     };
 
     public static string Outfit(int outfit) => outfit switch
