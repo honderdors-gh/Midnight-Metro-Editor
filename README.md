@@ -26,12 +26,16 @@ dotnet run -c Release
 
 ## Save file location (same as the game)
 
-Unity `Application.persistentDataPath` on Windows:
+Unity `Application.persistentDataPath`:
 
-`%LOCALAPPDATA%/../LocalLow/Midnight Line Studio/Midnight Metro/`
+- Windows: `%LOCALAPPDATA%/../LocalLow/Midnight Line Studio/Midnight Metro/`
+- Linux: `~/.config/unity3d/Midnight Line Studio/Midnight Metro/`
+
+When the Windows editor runs under Wine, File → Open uses the Linux Unity folder if the Wine LocalLow folder has no saves.
 
 - Primary slot: `midnight_metro_save.json`
 - Autosaves: `Saves/<CityName>/autosave_*.json`
+- First-person watch: `midnight_metro_first_person.json` (plain JSON, separate from the city-builder save)
 
 ## Editing game saves
 
@@ -45,6 +49,21 @@ Editable areas:
 - Raw JSON (advanced)
 
 On save, edits are merged back into the original JSON so **unknown/new fields** from newer game versions are preserved until you run schema sync.
+
+## Editing first-person saves
+
+Open `midnight_metro_first_person.json` to edit the watch save the game writes separately from the city-builder file. Editable areas:
+
+- Character (`version`, sex, body, DNA, name ids, age, outfit)
+- Shift flags, desk path, last lines, desk-watch progress
+- Cast stats: `policeSkill`, each relation's `interactions`, `affection`, `trust`, `respect`, `lastInteraction`, `hasPhone`, `hasEmail`, and each cast member's `scenario` and `progression` when `cast` is in the save
+- Scenario unlocks: `watchClosed`, `unlockedPlaces`, `missionDone`, `talkMemory.closedCalls`, and `scenarioWorld.openEntries` when those lists are in the save
+- Story rolls: each pick `line` when `storyRolls` is in the save
+- Raw JSON, with location, placement, and identity restored on apply
+
+Read-only: location (`storyPlace`, `interiorStage`, `activity`), placement (`patrolRoute` and scenario item `place`/`x`/`z`), NPC and cast `name`, DNA, look, and sex, relation names, cast ids, `castSeed`, and story-roll ids. Ethnicity lives in DNA. Fields the current save does not store yet are left until the game writes them.
+
+The editor writes this file as plain UTF-8 JSON, matching the game.
 
 ### Keep schemas in sync
 

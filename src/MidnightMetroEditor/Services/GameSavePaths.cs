@@ -3,28 +3,60 @@ using System.Text.Json;
 namespace MidnightMetroEditor.Services;
 
 /// <summary>
-/// Mirrors <c>MidnightMetro.Simulation.Saves.SaveService</c> paths on Windows
-/// (Unity <c>Application.persistentDataPath</c>).
+/// Mirrors <c>MidnightMetro.Simulation.Saves.SaveService</c> paths
+/// (Unity <c>Application.persistentDataPath</c>), including the Linux Unity
+/// folder when the Windows editor runs under Wine.
 /// </summary>
 public static class GameSavePaths
 {
     public const string CompanyName = "Midnight Line Studio";
     public const string ProductName = "Midnight Metro";
     public const string SaveFileName = "midnight_metro_save.json";
+    public const string FirstPersonSaveFileName = "midnight_metro_first_person.json";
     public const string SavesFolderName = "Saves";
     public const string LegacySaveFileName = "midnight_metro_week1.json";
 
-    public static string PersistentDataPath =>
-        Path.GetFullPath(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "..",
-            "LocalLow",
-            CompanyName,
-            ProductName));
+    public static string PersistentDataPath => ResolvePersistentDataPath();
+
+    public static string OpenDialogDirectory
+    {
+        get
+        {
+            if (Directory.Exists(PersistentDataPath))
+                return PersistentDataPath;
+            if (Directory.Exists(SavesRoot))
+                return SavesRoot;
+            return PersistentDataPath;
+        }
+    }
+
+    public static bool IsUsableOpenDirectory(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
+            return false;
+
+        try
+        {
+            if (Directory.GetFiles(path, "*.json").Length > 0)
+                return true;
+            if (Directory.Exists(Path.Combine(path, SavesFolderName)))
+                return true;
+
+            var persistent = PersistentDataPath;
+            var full = Path.GetFullPath(path);
+            return full.StartsWith(persistent, StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return false;
+        }
+    }
 
     public static string SavesRoot => Path.Combine(PersistentDataPath, SavesFolderName);
 
     public static string PrimarySavePath => Path.Combine(PersistentDataPath, SaveFileName);
+
+    public static string FirstPersonSavePath => Path.Combine(PersistentDataPath, FirstPersonSaveFileName);
 
     public static string LegacySavePath => Path.Combine(PersistentDataPath, LegacySaveFileName);
 
@@ -152,6 +184,149 @@ public static class GameSavePaths
         {
             return DateTime.MinValue;
         }
+    }
+
+    static string ResolvePersistentDataPath()
+    {
+        var candidates = PersistentDataPathCandidates();
+        foreach (var candidate in candidates)
+        {
+            if (LooksLikeSaveFolder(candidate))
+                return candidate;
+        }
+
+        foreach (var candidate in candidates)
+        {
+            if (IsWindowsLocalLowPath(candidate))
+                continue;
+            if (Directory.Exists(candidate))
+                return candidate;
+        }
+
+        if (Directory.Exists(WindowsPersistentDataPath()))
+            return WindowsPersistentDataPath();
+
+        return WindowsPersistentDataPath();
+    }
+
+    static List<string> PersistentDataPathCandidates()
+    {
+        var candidates = new List<string>();
+        AddCandidate(candidates, WindowsPersistentDataPath());
+
+        foreach (var root in HostConfigRoots())
+        {
+            AddCandidate(candidates, CombineConfig(root, "unity3d"));
+            AddCandidate(candidates, ToWineUnixPath(CombineConfig(root, "unity3d")));
+        }
+
+        return candidates;
+    }
+
+    static IEnumerable<string> HostConfigRoots()
+    {
+        var home = Environment.GetEnvironmentVariable("HOME");
+        if (!string.IsNullOrWhiteSpace(home))
+            yield return Path.Combine(home, ".config");
+
+        var userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (!string.IsNullOrWhiteSpace(userProfile))
+            yield return Path.Combine(userProfile, ".config");
+
+        var xdg = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
+        if (!string.IsNullOrWhiteSpace(xdg)
+            && xdg.IndexOf("/.var/app/", StringComparison.Ordinal) < 0
+            && xdg.IndexOf(@"\.var\app\", StringComparison.OrdinalIgnoreCase) < 0)
+            yield return xdg;
+
+        foreach (var userName in HostUserNames())
+        {
+            yield return Path.Combine("/home", userName, ".config");
+            yield return Path.Combine("/var/home", userName, ".config");
+        }
+    }
+
+    static IEnumerable<string> HostUserNames()
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var name in new[]
+                 {
+                     Environment.GetEnvironmentVariable("USER"),
+                     Environment.GetEnvironmentVariable("USERNAME"),
+                     Environment.UserName
+                 })
+        {
+            if (string.IsNullOrWhiteSpace(name) || !seen.Add(name))
+                continue;
+            yield return name;
+        }
+    }
+
+    static string CombineConfig(string configRoot, string unityFolder) =>
+        Path.Combine(configRoot, unityFolder, CompanyName, ProductName);
+
+    static string? ToWineUnixPath(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || path[0] != '/')
+            return null;
+        return "Z:" + path.Replace('/', '\\');
+    }
+
+    static string WindowsPersistentDataPath() =>
+        Path.GetFullPath(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "..",
+            "LocalLow",
+            CompanyName,
+            ProductName));
+
+    static bool IsWindowsLocalLowPath(string path)
+    {
+        try
+        {
+            return string.Equals(Path.GetFullPath(path), WindowsPersistentDataPath(), StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    static bool LooksLikeSaveFolder(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
+            return false;
+
+        try
+        {
+            if (File.Exists(Path.Combine(path, FirstPersonSaveFileName)))
+                return true;
+            if (Directory.Exists(Path.Combine(path, SavesFolderName)))
+                return true;
+            return Directory.GetFiles(path, "midnight_metro*.json").Length > 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    static void AddCandidate(List<string> candidates, string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+            return;
+
+        try
+        {
+            path = Path.GetFullPath(path);
+        }
+        catch
+        {
+            // Keep the raw candidate when the runtime cannot normalize it.
+        }
+
+        if (!candidates.Contains(path, StringComparer.OrdinalIgnoreCase))
+            candidates.Add(path);
     }
 }
 

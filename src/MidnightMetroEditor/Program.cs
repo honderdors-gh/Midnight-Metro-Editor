@@ -32,6 +32,16 @@ static class Program
             try
             {
                 var json = Services.SaveCompression.ReadSaveText(path);
+                if (FirstPersonSaveFormat.IsFirstPersonSave(json))
+                {
+                    var firstPerson = FirstPersonSaveJson.Deserialize(json);
+                    var merged = FirstPersonSaveJson.MergeOriginalWithFile(json, firstPerson);
+                    _ = FirstPersonSaveJson.Deserialize(merged);
+                    Console.WriteLine($"OK: {path} (Midnight Metro first-person save)");
+                    Console.WriteLine(FirstPersonSaveJson.Describe(firstPerson));
+                    return 0;
+                }
+
                 if (MetroSaveGameFormat.IsGameSave(json))
                 {
                     var info = MetroSaveVerify.ValidateGameSaveOrThrow(json);
