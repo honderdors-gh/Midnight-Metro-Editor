@@ -29,6 +29,19 @@ public static class FirstPersonSaveLabels
         "halt-bench"
     };
 
+    public static readonly string[] KnownScenarioEntries =
+    {
+        "lantern-house",
+        "courthouse"
+    };
+
+    public static string ScenarioEntryTitle(string id) => id switch
+    {
+        "lantern-house" => "Lantern House entry",
+        "courthouse" => "Courthouse entry",
+        _ => id
+    };
+
     public static readonly string[] PlaceNames =
     {
         "StationStreet",

@@ -92,6 +92,11 @@ public sealed class FirstPersonCastStatsEdit
     [Category("Cast")]
     [Description("Police skill stored on the first-person save.")]
     public int PoliceSkill { get => _data.policeSkill; set => _data.policeSkill = value; }
+
+    [Category("Cast")]
+    [ReadOnly(true)]
+    [Description("Cast seed stays with the saved cast.")]
+    public string CastSeed => _data.cast == null ? "" : _data.cast.castSeed.ToString();
 }
 
 public sealed class FirstPersonStoryEdit
@@ -219,4 +224,67 @@ public sealed class FirstPersonMissionRow
     public bool Done { get; set; }
     public string Id { get; set; } = "";
     public string Title { get; set; } = "";
+}
+
+public sealed class FirstPersonCastMemberRow
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Role { get; set; } = "";
+    public bool Female { get; set; }
+    public string Dna { get; set; } = "";
+    public string Look { get; set; } = "";
+    public bool Scenario { get; set; }
+    public bool Progression { get; set; }
+
+    public static FirstPersonCastMemberRow From(FirstPersonCastMemberData data) => new()
+    {
+        Id = data.id ?? "",
+        Name = data.name ?? "",
+        Role = data.role ?? "",
+        Female = data.female,
+        Dna = data.dna ?? "",
+        Look = data.look ?? "",
+        Scenario = data.scenario,
+        Progression = data.progression
+    };
+}
+
+public sealed class FirstPersonStoryRollRow
+{
+    public string Id { get; set; } = "";
+    public string Line { get; set; } = "";
+
+    public static FirstPersonStoryRollRow From(FirstPersonStoryRollPickData data) => new()
+    {
+        Id = data.id ?? "",
+        Line = data.line ?? ""
+    };
+}
+
+public sealed class FirstPersonScenarioEntryRow
+{
+    public bool Open { get; set; }
+    public string Id { get; set; } = "";
+    public string Title { get; set; } = "";
+}
+
+public sealed class FirstPersonScenarioItemRow
+{
+    public string Id { get; set; } = "";
+    public int Place { get; set; }
+    public string PlaceLabel { get; set; } = "";
+    public float X { get; set; }
+    public float Z { get; set; }
+    public string Label { get; set; } = "";
+
+    public static FirstPersonScenarioItemRow From(FirstPersonScenarioItemData data) => new()
+    {
+        Id = data.id ?? "",
+        Place = data.place,
+        PlaceLabel = FirstPersonSaveLabels.Place(data.place),
+        X = data.x,
+        Z = data.z,
+        Label = data.label ?? ""
+    };
 }

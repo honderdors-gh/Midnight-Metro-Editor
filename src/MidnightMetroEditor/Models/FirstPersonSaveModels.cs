@@ -71,6 +71,9 @@ public sealed class FirstPersonSaveData
     public string activity = "";
     public FirstPersonNpcData[] npcs = Array.Empty<FirstPersonNpcData>();
     public FirstPersonRelationData[] relations = Array.Empty<FirstPersonRelationData>();
+    public FirstPersonCastSaveData? cast;
+    public FirstPersonStoryRollsData? storyRolls;
+    public FirstPersonScenarioWorldData? scenarioWorld;
 }
 
 public sealed class FirstPersonRelationData
@@ -177,6 +180,50 @@ public sealed class FirstPersonPatrolSuspectData
     public bool gang;
     public bool detained;
     public string lastChoice = "";
+}
+
+public sealed class FirstPersonCastSaveData
+{
+    public int castSeed;
+    public FirstPersonCastMemberData[] members = Array.Empty<FirstPersonCastMemberData>();
+}
+
+public sealed class FirstPersonCastMemberData
+{
+    public string id = "";
+    public string name = "";
+    public string role = "";
+    public bool female;
+    public string dna = "";
+    public string look = "";
+    public bool scenario;
+    public bool progression;
+}
+
+public sealed class FirstPersonStoryRollsData
+{
+    public FirstPersonStoryRollPickData[] picks = Array.Empty<FirstPersonStoryRollPickData>();
+}
+
+public sealed class FirstPersonStoryRollPickData
+{
+    public string id = "";
+    public string line = "";
+}
+
+public sealed class FirstPersonScenarioWorldData
+{
+    public string[] openEntries = Array.Empty<string>();
+    public FirstPersonScenarioItemData[] items = Array.Empty<FirstPersonScenarioItemData>();
+}
+
+public sealed class FirstPersonScenarioItemData
+{
+    public string id = "";
+    public int place;
+    public float x;
+    public float z;
+    public string label = "";
 }
 
 public sealed class FirstPersonJusticeCaseData
